@@ -27,8 +27,11 @@ public class StartupTask : BaseTask
 
     protected override async Task Run()
     {
-        _log.Info("Starting Telegram Client");
-        await _clientService.Connect(true);
+        if (!_isDevelopment)
+        {
+            _log.Info("Starting Telegram Client");
+            await _clientService.Connect(true);
+        }
 
         var tasks = _dbContext.ScheduledTasks.ToList();
         _serviceProvider.UseScheduler(scheduler =>
@@ -47,13 +50,17 @@ public class StartupTask : BaseTask
                         eventConfiguration.PreventOverlapping(task.TaskName);
                     }
                 }
-                scheduler.Schedule<UpdateManagerSaveStateTask>()
-                    .EveryThirtySeconds()
-                    .PreventOverlapping(nameof(UpdateManagerSaveStateTask));
-                scheduler.Schedule<TelegramClientCheckerTask>()
-                    .EveryThirtySeconds()
-                    .PreventOverlapping(nameof(TelegramClientCheckerTask));
-                
+
+                if (!_isDevelopment)
+                {
+                    scheduler.Schedule<UpdateManagerSaveStateTask>()
+                        .EveryThirtySeconds()
+                        .PreventOverlapping(nameof(UpdateManagerSaveStateTask));
+                    scheduler.Schedule<TelegramClientCheckerTask>()
+                        .EveryThirtySeconds()
+                        .PreventOverlapping(nameof(TelegramClientCheckerTask));
+                }
+
             })
             .LogScheduledTaskProgress();
     }

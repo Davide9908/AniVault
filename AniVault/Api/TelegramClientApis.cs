@@ -11,18 +11,18 @@ public static class TelegramClientApis
 {
     public static void MapTelegramClientApis(this WebApplication app)
     {
-        var tgClientApi = app.MapGroup("/tgClient").WithTags("telegram Apis");
+        var tgClientApi = app.MapGroup("/tgClient").WithTags("Telegram Client APIs");
         tgClientApi.MapPost("/loadChannelsMessages", async (HttpContext context, CancellationToken ct, TelegramClientApiService service, string? mainChannelName) =>
             {
                 await service.LoadMissingChannelsAndMessages(context.GetUserId(), mainChannelName, ct);
             })
-            .UseSecurity();
+            .UseAuthentication();
         tgClientApi.MapPost("/forceLoadMessageFromIdByDbChannelId",
             async (HttpContext context, CancellationToken ct, TelegramClientApiService service, LoadMessageFromIdByDbChannelId request) =>
             {
                 await service.ForceLoadMessageFromIdByDbChannelId(context.GetUserId(), request.DbChannelId, request.MessageId, ct);
             })
-            .UseSecurity();
+            .UseAuthentication();
         tgClientApi.MapGet("/getFileDownloadInError",
             (HttpContext context, AniVaultDbContext dbContext) =>
             {

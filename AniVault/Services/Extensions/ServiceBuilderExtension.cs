@@ -23,6 +23,7 @@ public static class ServiceBuilderExtension
             .AddScoped<CompletedEpisodesMoverTask>()
             .AddScoped<AnimeEpisodeService>()
             .AddScoped<TelegramClientCheckerTask>()
+            .AddScoped<AnimeConfigurationService>()
             .AddScheduler()
             .AddSerilog(serilogConfig =>
             {

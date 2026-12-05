@@ -115,11 +115,12 @@ public class DownloadEpisodesTask : BaseTask
                 catch (RpcException rpcEx)
                     when (rpcEx.Code == 400 && rpcEx.Message.Contains("FILE_REFERENCE_EXPIRED"))
                 {
+                    _log.Warning(rpcEx, "File reference of {Filename} expired, trying to get new one", dbFile.FilenameFromTelegram);
                     if (await HandleFileReferenceExpired(fileStream, dbFile, gotFileReferenceExpired, filePath, doc))
                     {
                         return;
                     }
-
+                    _log.Info("Got new file reference for file {Filename}, retrying download now...", dbFile.FilenameFromTelegram);
                     gotFileReferenceExpired = true;
                     retryBool = true;
                     await Task.Delay(1000);
